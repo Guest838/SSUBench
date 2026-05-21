@@ -1,0 +1,35 @@
+
+services:
+  postgres-db:
+    container_name: postgres_db
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data:/var/opt/postgres/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+
+  migrate:
+    image: flyway/flyway:12-alpine
+    volumes:
+      - ./migrations:/flyway/sql
+    command:
+      - -url=jdbc:postgresql://postgres-db:5432/${DB_NAME}
+      - -user=${DB_USER}
+      - -password=${DB_PASSWORD}
+      - -locations=filesystem:/flyway/sql
+      - migrate
+    depends_on:
+      postgres-db:
+        condition: service_healthy

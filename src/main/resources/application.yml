@@ -1,0 +1,13 @@
+spring:
+  mvc:
+    async:
+      request-timeout: 15000
+datasource:
+  hikari:
+    connection-timeout: 5000
+    max-lifetime: 1800000
+server:
+  shutdown: graceful
+  spring:
+    lifecycle:
+      timeout-per-shutdown-phase: 30
